@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Calculadora Gatinho 🐾</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Arial Rounded MT Bold', 'Helvetica Rounded', sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            background-color: #ffb7c5;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 100vh;
+            height: 100vh;
+            padding: 20px 15px 15px 15px;
+            overflow: hidden;
+        }
+
+        .cat-header {
+            position: relative;
+            width: 100%;
+            height: 40px;
+            margin-top: 10px;
+        }
+
+        .ear {
+            position: absolute;
+            bottom: -20px;
+            width: 75px;
+            height: 75px;
+            background-color: #ffb7c5;
+            border-radius: 25px 55px 0 0;
+            box-shadow: 0 -5px 0 #e092a0 inset;
+        }
+
+        .ear.left {
+            left: 15px;
+            transform: rotate(-10deg);
+        }
+
+        .ear.right {
+            right: 15px;
+            transform: rotate(10deg);
+            border-radius: 55px 25px 0 0;
+        }
+
+        .ear::after {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: 12px;
+            width: 48px;
+            height: 48px;
+            background-color: #fff0f2;
+            border-radius: 18px 38px 0 0;
+        }
+
+        .ear.right::after {
+            left: auto;
+            right: 12px;
+            border-radius: 38px 18px 0 0;
+        }
+
+        .display {
+            background-color: #fffef0;
+            border: 4px solid #f3d29b;
+            border-radius: 25px;
+            width: 100%;
+            height: 22vh;
+            min-height: 110px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: flex-end;
+            box-shadow: inset 0 5px 10px rgba(0,0,0,0.05);
+            margin-bottom: 15px;
+            z-index: 2;
+        }
+
+        .display .expression {
+            font-size: 1.2rem;
+            color: #a19482;
+            min-height: 24px;
+            word-wrap: break-word;
+            word-break: break-all;
+            max-width: 100%;
+        }
+
+        .display .current {
+            font-size: 2.8rem;
+            color: #5a4b41;
+            font-weight: bold;
+            white-space: nowrap;
+            overflow-x: auto;
+            max-width: 100%;
+        }
+
+        .buttons-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            flex-grow: 1;
+            align-content: stretch;
+            margin-bottom: 10px;
+        }
+
+        .btn {
+            background-color: #ffffff;
+            border: none;
+            border-radius: 35% 35% 45% 45% / 40% 40% 55% 55%;
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: #6d5645;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 6px 0 #e6d3c3, inset 0 -3px 6px rgba(0,0,0,0.05);
+            transition: all 0.05s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .btn:active {
+            transform: translateY(4px) scale(0.98);
+            box-shadow: 0 2px 0 #e6d3c3;
+        }
+
+        .btn.operator {
+            background-color: #ffe3a8;
+            box-shadow: 0 6px 0 #e0c284;
+            color: #7c5a1c;
+        }
+        .btn.operator:active { box-shadow: 0 2px 0 #e0c284; }
+
+        .btn.clear {
+            background-color: #ff9ebb;
+            box-shadow: 0 6px 0 #d97894;
+            color: #ffffff;
+        }
+        .btn.clear:active { box-shadow: 0 2px 0 #d97894; }
+
+        .btn.equal {
+            background-color: #b3f0ff;
+            box-shadow: 0 6px 0 #89ccd9;
+            color: #276270;
+            grid-column: span 2;
+            border-radius: 40px;
+        }
+        .btn.equal:active { box-shadow: 0 2px 0 #89ccd9; }
+
+        .btn.equal::after {
+            content: '🐾';
+            font-size: 1.3rem;
+            margin-left: 8px;
+        }
+
+        .cat-face {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+            opacity: 0.5;
+            padding-bottom: 5px;
+        }
+        .blush {
+            width: 18px;
+            height: 9px;
+            background-color: #ff6b8b;
+            border-radius: 50%;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="cat-header">
+        <div class="ear left"></div>
+        <div class="ear right"></div>
+    </div>
+
+    <div class="display">
+        <div class="expression" id="expression"></div>
+        <div class="current" id="current-display">0</div>
+    </div>
+
+    <div class="buttons-grid">
+        <button class="btn clear" onclick="clearAll()">C</button>
+        <button class="btn operator" onclick="appendOperator('/')">÷</button>
+        <button class="btn operator" onclick="appendOperator('*')">×</button>
+        <button class="btn operator" onclick="deleteLast()">⌫</button>
+
+        <button class="btn" onclick="appendNumber('7')">7</button>
+        <button class="btn" onclick="appendNumber('8')">8</button>
+        <button class="btn" onclick="appendNumber('9')">9</button>
+        <button class="btn operator" onclick="appendOperator('-')">-</button>
+
+        <button class="btn" onclick="appendNumber('4')">4</button>
+        <button class="btn" onclick="appendNumber('5')">5</button>
+        <button class="btn" onclick="appendNumber('6')">6</button>
+        <button class="btn operator" onclick="appendOperator('+')">+</button>
+
+        <button class="btn" onclick="appendNumber('1')">1</button>
+        <button class="btn" onclick="appendNumber('2')">2</button>
+        <button class="btn" onclick="appendNumber('3')">3</button>
+        <button class="btn" onclick="appendNumber('.')">.</button>
+
+        <button class="btn" onclick="appendNumber('0')">0</button>
+        <button class="btn equal" onclick="calculate()"></button>
+    </div>
+
+    <div class="cat-face">
+        <div class="blush"></div>
+        <span style="color: #6d5645; font-size: 1.1rem; font-weight: bold;">ฅ^•ﻌ•^ฅ</span>
+        <div class="blush"></div>
+    </div>
+
+    <script>
+        // Sistema reiniciado do zero para evitar falhas de carregamento
+        let currentInput = '0';
+        let previousInput = '';
+        let operation = null;
+        let resetScreen = false;
+
+        // Força a atualização assim que a página abre
+        window.onload = function() {
+            updateDisplay();
+        };
+
+        function updateDisplay() {
+            const displayEl = document.getElementById('current-display');
+            if (displayEl) {
+                displayEl.innerText = currentInput;
+            }
+        }
+
+        function appendNumber(number) {
+            if (resetScreen) {
+                currentInput = '';
+                resetScreen = false;
+            }
+
+            if (currentInput === '0' && number !== '.') {
+                currentInput = number;
+            } else {
+                if (number === '.' && currentInput.includes('.')) return; 
+                currentInput += number;
+            }
+            updateDisplay();
+        }
+
+        function appendOperator(op) {
+            if (operation !== null && !resetScreen) calculate();
+            previousInput = currentInput;
+            operation = op;
+            resetScreen = true;
+            
+            let opSymbol = op;
+            if (op === '*') opSymbol = '×';
+            if (op === '/') opSymbol = '÷';
+            
+            const exprEl = document.getElementById('expression');
+            if (exprEl) {
+                exprEl.innerText = `${previousInput} ${opSymbol}`;
+            }
+        }
+
+        function calculate() {
+            if (operation === null || resetScreen) return;
+            
+            let result;
+            const prev = parseFloat(previousInput);
+            const current = parseFloat(currentInput);
+
+            if (isNaN(prev) || isNaN(current)) return;
+
+            switch (operation) {
+                case '+': result = prev + current; break;
+                case '-': result = prev - current; break;
+                case '*': result = prev * current; break;
+                case '/': 
+                    result = current === 0 ? 'Erro Miau!' : prev / current; 
+                    break;
+                default: return;
+            }
+
+            if (typeof result === 'number') {
+                result = Math.round(result * 100000000) / 100000000;
+            }
+
+            const exprEl = document.getElementById('expression');
+            if (exprEl) exprEl.innerText = '';
+            
+            currentInput = result.toString();
+            operation = null;
+            resetScreen = true;
+            updateDisplay();
+        }
+
+        function clearAll() {
+            currentInput = '0';
+            previousInput = '';
+            operation = null;
+            const exprEl = document.getElementById('expression');
+            if (exprEl) exprEl.innerText = '';
+            updateDisplay();
+        }
+
+        function deleteLast() {
+            if (currentInput.length > 1) {
+                currentInput = currentInput.slice(0, -1);
+            } else {
+                currentInput = '0';
+            }
+            updateDisplay();
+        }
+    </script>
+</body>
+</html>
